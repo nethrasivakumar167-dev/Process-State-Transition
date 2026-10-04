@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Process State Transition Simulator — OS Interactive Lab</title>
+    <meta name="description" content="Playful and clean interactive Operating Systems Process State Transition and CPU Scheduling Simulator powered by C++17 kernel algorithms.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@500;600;700&family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Section 1: Top Hero Header Band (Pink with Playful Titles & Wave Divider) -->
+    <header class="hero-header-band">
+        <div class="hero-header-content">
+            <div class="hero-brand">
+                <div class="hero-logo-box">⚡</div>
+                <div class="hero-titles">
+                    <h1>Process State Transition Simulator</h1>
+                    <p class="hero-subtitle">Interactive Operating Systems Lab &bull; C++17 Kernel Architecture</p>
+                </div>
+            </div>
+
+            <div class="hero-badges-wrap">
+                <div class="status-pill">
+                    <span class="status-indicator-dot"></span>
+                    <span id="engine-status">C++ Kernel Online</span>
+                </div>
+
+                <div class="scenario-pill-select">
+                    <label for="scenario-select">Demo Preset:</label>
+                    <select id="scenario-select">
+                        <option value="custom">Custom Process Workload</option>
+                        <option value="1">1. Normal Execution (Linear 5-State)</option>
+                        <option value="2">2. Process with I/O (Full 5-State)</option>
+                        <option value="3">3. Preemption with Round Robin</option>
+                        <option value="4">4. Convoy Effect in FCFS</option>
+                        <option value="5" selected>5. Mixed CPU/I/O Workload</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reusable Soft SVG Wave Divider -->
+        <div class="hero-wave-divider">
+            <svg viewBox="0 0 1440 64" preserveAspectRatio="none" fill="var(--yellow)">
+                <path d="M0,32 C240,64 480,0 720,32 C960,64 1200,0 1440,32 L1440,64 L0,64 Z"></path>
+            </svg>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="main-wrapper">
+
+        <!-- Section 2: Controls Toolbar Card -->
+        <section class="controls-card" aria-label="Simulation Controls">
+            <div class="control-cluster">
+                <div class="clock-badge">
+                    <span class="clock-lbl">SYSTEM CLOCK</span>
+                    <span class="clock-num" id="clock-display">t = 0</span>
+                </div>
+
+                <div class="select-control-box">
+                    <label for="algo-select">Scheduler:</label>
+                    <select id="algo-select">
+                        <option value="rr">Round Robin (Preemptive)</option>
+                        <option value="srtf">SRTF (Shortest Remaining Time First)</option>
+                        <option value="fcfs">FCFS (First Come First Serve)</option>
+                        <option value="sjf">SJF (Shortest Job First - Non-preemptive)</option>
+                        <option value="priority">Priority Scheduling</option>
+                    </select>
+                </div>
+
+                <div class="select-control-box" id="quantum-wrap">
+                    <label for="quantum-input">Quantum:</label>
+                    <input type="number" id="quantum-input" min="1" max="20" value="3" style="width: 58px; text-align: center;">
+                </div>
+            </div>
+
+            <div class="control-cluster">
+                <button id="btn-play-pause" class="btn btn-orange" title="Play or pause simulation">
+                    <span id="play-icon">▶</span> <span id="play-text">Play</span>
+                </button>
+                <button id="btn-step" class="btn btn-cream" title="Step forward 1 clock tick">
+                    <span>⏭</span> Step Tick
+                </button>
+                <button id="btn-run-all" class="btn btn-cream" title="Run all processes to completion">
+                    <span>⚡</span> Run All
+                </button>
+                <button id="btn-reset" class="btn btn-coral" title="Reset simulation">
+                    <span>🔄</span> Reset
+                </button>
+            </div>
+
+            <div class="control-cluster">
+                <div class="slider-group">
+                    <label for="speed-slider">Speed: <span id="speed-label">1.0x</span></label>
+                    <input type="range" id="speed-slider" min="1" max="5" step="1" value="3">
+                </div>
+                <button id="btn-add-process" class="btn btn-cyan" title="Add a new custom process">
+                    <span>➕</span> Add Process
+                </button>
+            </div>
+        </section>
+
+        <!-- Section 3: Clean State Diagram (Inline SVG with Zero Overlap) -->
+        <section class="neo-card state-diagram-section" aria-label="5-State Process Model Diagram">
+            <div class="neo-card-header">
+                <h2 class="neo-card-title"><span>🔄</span> 5-State Process Model & Live Transitions</h2>
+                <span class="neo-card-tag">Click any node to view legal OS transitions</span>
+            </div>
+
+            <div class="state-diagram-wrapper">
+                <div class="svg-diagram-container">
+                    <svg id="state-diagram-svg" class="state-svg-element" viewBox="0 0 1100 460" preserveAspectRatio="xMidYMid meet" aria-label="Process state machine diagram showing 5 states: New, Ready, Running, Waiting, Terminated">
+                        <defs>
+                            <!-- Clean Arrowheads -->
+                            <marker id="arrow-default" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--ink)"></path>
+                            </marker>
+                            <marker id="arrow-active" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--orange)"></path>
+                            </marker>
+                        </defs>
+
+                        <!-- Transition Edges with Non-overlapping Channels -->
+                        <!-- 1. NEW -> READY (Admit) -->
+                        <g id="edge-group-new-ready" class="svg-edge-group">
+                            <path id="path-new-ready" class="svg-edge-path" d="M 185 90 L 300 90" marker-end="url(#arrow-default)"></path>
+                            <rect class="svg-edge-label-pill" x="207.5" y="53" width="70" height="24"></rect>
+                            <text class="svg-edge-label-text" x="242.5" y="69">Admit</text>
+                        </g>
+
+                        <!-- 2. READY -> RUNNING (Dispatch: upper lane Y=65) -->
+                        <g id="edge-group-ready-running" class="svg-edge-group">
+                            <path id="path-ready-running" class="svg-edge-path" d="M 460 65 L 600 65" marker-end="url(#arrow-default)"></path>
+                            <rect class="svg-edge-label-pill" x="490" y="33" width="80" height="24"></rect>
+                            <text class="svg-edge-label-text" x="530" y="49">Dispatch</text>
+                        </g>
+
+                        <!-- 3. RUNNING -> READY (Preempt: lower lane Y=115 arc curving down to Y=160) -->
+                        <g id="edge-group-running-ready" class="svg-edge-group">
+                            <path id="path-running-ready" class="svg-edge-path" d="M 600 115 C 555 165, 505 165, 460 115" marker-end="url(#arrow-default)"></path>
+                            <rect class="svg-edge-label-pill" x="460" y="155" width="140" height="26"></rect>
+                            <text class="svg-edge-label-text" x="530" y="172">Preempt (quantum)</text>
+                        </g>
+
+                        <!-- 4. RUNNING -> TERMINATED (Exit) -->
+                        <g id="edge-group-running-terminated" class="svg-edge-group">
+                            <path id="path-running-terminated" class="svg-edge-path" d="M 760 90 L 895 90" marker-end="url(#arrow-default)"></path>
+                            <rect class="svg-edge-label-pill" x="802.5" y="53" width="55" height="24"></rect>
+                            <text class="svg-edge-label-text" x="830" y="69">Exit</text>
+                        </g>
+
+                        <!-- 5. RUNNING -> WAITING (I/O Request: curve down-left) -->
+                        <g id="edge-group-running-waiting" class="svg-edge-group">
+                            <path id="path-running-waiting" class="svg-edge-path" d="M 650 142.5 C 650 240, 640 330, 610 330" marker-end="url(#arrow-default)"></path>
+                            <rect class="svg-edge-label-pill" x="625" y="222" width="105" height="26"></rect>
+                            <text class="svg-edge-label-text" x="677.5" y="239">I/O Request</text>
+                        </g>
+
+                        <!-- 6. WAITING -> READY (I/O Complete: curve up-left) -->
+                        <g id="edge-group-waiting-ready" class="svg-edge-group">
+                            <path id="path-waiting-ready" class="svg-edge-path" d="M 450 330 C 420 330, 410 240, 410 142.5" marker-end="url(#arrow-default)"></path>
+                            <rect class="svg-edge-label-pill" x="330" y="222" width="110" height="26"></rect>
+                            <text class="svg-edge-label-text" x="385" y="239">I/O Complete</text>
+                        </g>
+
+                        <!-- Traveling Pulse Dot along Active Path -->
+                        <circle id="svg-traveling-dot" class="traveling-pulse-dot" cx="-50" cy="-50" r="7" style="display:none;"></circle>
+
+                        <!-- State Nodes (160 x 105, strictly non-overlapping) -->
+                        <!-- Node: NEW [25, 37.5, 160, 105] -->
+                        <g id="svg-node-new" class="svg-node-group" onclick="handleNodeClick('NEW')">
+                            <rect class="svg-node-rect" x="25" y="37.5" width="160" height="105"></rect>
+                            <path class="svg-node-header-band" d="M 25 53.5 A 16 16 0 0 1 41 37.5 L 169 37.5 A 16 16 0 0 1 185 53.5 L 185 64 L 25 64 Z" fill="var(--state-new)"></path>
+                            <text class="svg-node-title" x="105" y="56" fill="#ffffff">NEW</text>
+                            <text id="svg-count-new" class="svg-node-count" x="105" y="94">0</text>
+                            <g id="svg-chips-new"></g>
+                        </g>
+
+                        <!-- Node: READY [300, 37.5, 160, 105] -->
+                        <g id="svg-node-ready" class="svg-node-group" onclick="handleNodeClick('READY')">
+                            <rect class="svg-node-rect" x="300" y="37.5" width="160" height="105"></rect>
+                            <path class="svg-node-header-band" d="M 300 53.5 A 16 16 0 0 1 316 37.5 L 444 37.5 A 16 16 0 0 1 460 53.5 L 460 64 L 300 64 Z" fill="var(--state-ready)"></path>
+                            <text class="svg-node-title" x="380" y="56" fill="#ffffff">READY</text>
+                            <text id="svg-count-ready" class="svg-node-count" x="380" y="94">0</text>
+                            <g id="svg-chips-ready"></g>
+                        </g>
+
+                        <!-- Node: RUNNING [600, 37.5, 160, 105] -->
+                        <g id="svg-node-running" class="svg-node-group" onclick="handleNodeClick('RUNNING')">
+                            <rect class="svg-node-rect" x="600" y="37.5" width="160" height="105"></rect>
+                            <path class="svg-node-header-band" d="M 600 53.5 A 16 16 0 0 1 616 37.5 L 744 37.5 A 16 16 0 0 1 760 53.5 L 760 64 L 600 64 Z" fill="var(--state-running)"></path>
+                            <text class="svg-node-title" x="680" y="56" fill="#ffffff">RUNNING</text>
+                            <text id="svg-count-running" class="svg-node-count" x="680" y="94">0</text>
+                            <g id="svg-chips-running"></g>
+                        </g>
+
+                        <!-- Node: TERMINATED [895, 37.5, 160, 105] -->
+                        <g id="svg-node-terminated" class="svg-node-group" onclick="handleNodeClick('TERMINATED')">
+                            <rect class="svg-node-rect" x="895" y="37.5" width="160" height="105"></rect>
+                            <path class="svg-node-header-band" d="M 895 53.5 A 16 16 0 0 1 911 37.5 L 1039 37.5 A 16 16 0 0 1 1055 53.5 L 1055 64 L 895 64 Z" fill="var(--state-terminated)"></path>
+                            <text class="svg-node-title" x="975" y="56" fill="#ffffff">TERMINATED</text>
+                            <text id="svg-count-terminated" class="svg-node-count" x="975" y="94">0</text>
+                            <g id="svg-chips-terminated"></g>
+                        </g>
+
+                        <!-- Node: WAITING [450, 277.5, 160, 105] (Row 2, Centered) -->
+                        <g id="svg-node-waiting" class="svg-node-group" onclick="handleNodeClick('WAITING')">
+                            <rect class="svg-node-rect" x="450" y="277.5" width="160" height="105"></rect>
+                            <path class="svg-node-header-band" d="M 450 293.5 A 16 16 0 0 1 466 277.5 L 594 277.5 A 16 16 0 0 1 610 293.5 L 610 304 L 450 304 Z" fill="var(--state-waiting)"></path>
+                            <text class="svg-node-title" x="530" y="296" fill="#ffffff">WAITING</text>
+                            <text id="svg-count-waiting" class="svg-node-count" x="530" y="334">0</text>
+                            <g id="svg-chips-waiting"></g>
+                        </g>
+                    </svg>
+                </div>
+
+                <!-- Live Transition Banner Under Diagram -->
+                <div class="live-diagram-banner">
+                    <span class="live-badge-tag">LATEST EVENT</span>
+                    <span class="live-banner-text" id="live-banner-text">Kernel initialized. Ready to execute processes.</span>
+                </div>
+
+                <!-- Legal Transition Helper line on click -->
+                <div class="legal-transitions-bar" id="legal-transitions-bar">
+                    <span>💡 <strong>Tip:</strong> Click any state box above to see its allowable OS transitions.</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: CPU Core & Hardware Context + Queues Grid (2 Columns) -->
+        <section class="two-col-grid" aria-label="CPU Core and Scheduling Queues">
+            <!-- Left: CPU Core Card -->
+            <div class="neo-card cpu-hardware-card">
+                <div class="neo-card-header">
+                    <h2 class="neo-card-title"><span>💻</span> Active CPU Core & Registers</h2>
+                    <span class="neo-card-tag" id="cs-counter-badge">Context Switches: 0</span>
+                </div>
+
+                <div class="cpu-core-box">
+                    <div class="cpu-top-row">
+                        <span class="cpu-proc-heading" id="cpu-proc-name">CPU IDLE</span>
+                        <span class="cpu-state-pill IDLE" id="cpu-status-pill">IDLE</span>
+                    </div>
+
+                    <div class="cpu-bar-track">
+                        <div class="cpu-bar-fill" id="cpu-burst-bar" style="width: 0%;"></div>
+                    </div>
+
+                    <div class="registers-matrix">
+                        <div class="reg-cell">
+                            <span class="reg-cell-label">PC (Program Counter)</span>
+                            <span class="reg-cell-val" id="reg-pc">0x0064 (100)</span>
+                        </div>
+                        <div class="reg-cell">
+                            <span class="reg-cell-label">AX (Accumulator)</span>
+                            <span class="reg-cell-val" id="reg-ax">0x0000</span>
+                        </div>
+                        <div class="reg-cell">
+                            <span class="reg-cell-label">BX (Base Reg)</span>
+                            <span class="reg-cell-val" id="reg-bx">0x0000</span>
+                        </div>
+                        <div class="reg-cell">
+                            <span class="reg-cell-label">CX (Counter Reg)</span>
+                            <span class="reg-cell-val" id="reg-cx">0x0000</span>
+                        </div>
+                    </div>
+
+                    <div class="cs-notice-box" id="cs-banner">
+                        <span>⚡ CPU ready. Dispatcher listening.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Queues Card -->
+            <div class="neo-card queues-card">
+                <div class="neo-card-header">
+                    <h2 class="neo-card-title"><span>📋</span> OS Scheduling Queues</h2>
+                    <span class="neo-card-tag" id="total-queued-tag">0 Queued</span>
+                </div>
+
+                <div class="queues-card-body">
+                    <div class="queue-block">
+                        <div class="queue-title-row">
+                            <span>READY QUEUE (In Memory)</span>
+                            <span id="ready-q-len">0 processes</span>
+                        </div>
+                        <div class="queue-pill-track" id="ready-queue-track">
+                            <span class="queue-empty-text">(Ready queue is empty)</span>
+                        </div>
+                    </div>
+
+                    <div class="queue-block">
+                        <div class="queue-title-row">
+                            <span>WAITING / I/O QUEUE (Blocked)</span>
+                            <span id="waiting-q-len">0 processes</span>
+                        </div>
+                        <div class="queue-pill-track" id="waiting-queue-track">
+                            <span class="queue-empty-text">(No processes blocked on I/O)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 5: Process Control Block (Live PCB Table) -->
+        <section class="neo-card pcb-table-card" aria-label="Process Table">
+            <div class="neo-card-header">
+                <h2 class="neo-card-title"><span>📊</span> Process Control Blocks (Live PCB Table)</h2>
+                <span class="neo-card-tag" id="proc-total-count">4 Processes</span>
+            </div>
+
+            <div class="table-scroll-wrap">
+                <table class="neo-table" id="pcb-table">
+                    <thead>
+                        <tr>
+                            <th>PID</th>
+                            <th>Process Name</th>
+                            <th>State</th>
+                            <th>Arrival</th>
+                            <th>Burst</th>
+                            <th>Remaining</th>
+                            <th>Priority</th>
+                            <th>I/O Profile</th>
+                            <th>Waiting</th>
+                            <th>Turnaround</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pcb-tbody">
+                        <!-- Injected via JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Section 6: Gantt Chart Timeline & Performance Statistics -->
+        <section class="neo-card gantt-stats-card" aria-label="Gantt Chart and Metrics">
+            <div class="neo-card-header">
+                <h2 class="neo-card-title"><span>📈</span> CPU Timeline (Gantt) & Performance Metrics</h2>
+                <span class="neo-card-tag">Execution Slices & Benchmark</span>
+            </div>
+
+            <!-- Gantt Chart -->
+            <div class="gantt-outer-container">
+                <div class="gantt-bar-flex" id="gantt-bars">
+                    <!-- Slices injected here -->
+                </div>
+                <div class="gantt-ticks-flex" id="gantt-ticks">
+                    <!-- Ticks injected here -->
+                </div>
+            </div>
+
+            <!-- Stats Metrics Grid -->
+            <div class="stats-cards-grid">
+                <div class="stat-neo-box">
+                    <span class="stat-neo-icon">⏱️</span>
+                    <div class="stat-neo-data">
+                        <span class="stat-neo-title">Avg Waiting Time</span>
+                        <span class="stat-neo-num" id="stat-avg-wait">0.00</span>
+                    </div>
+                </div>
+
+                <div class="stat-neo-box">
+                    <span class="stat-neo-icon">🔄</span>
+                    <div class="stat-neo-data">
+                        <span class="stat-neo-title">Avg Turnaround</span>
+                        <span class="stat-neo-num" id="stat-avg-tat">0.00</span>
+                    </div>
+                </div>
+
+                <div class="stat-neo-box">
+                    <span class="stat-neo-icon">⚡</span>
+                    <div class="stat-neo-data">
+                        <span class="stat-neo-title">Avg Response</span>
+                        <span class="stat-neo-num" id="stat-avg-resp">0.00</span>
+                    </div>
+                </div>
+
+                <div class="stat-neo-box">
+                    <span class="stat-neo-icon">🖥️</span>
+                    <div class="stat-neo-data">
+                        <span class="stat-neo-title">CPU Utilization</span>
+                        <span class="stat-neo-num" id="stat-cpu-util">100.0%</span>
+                    </div>
+                </div>
+
+                <div class="stat-neo-box">
+                    <span class="stat-neo-icon">🚀</span>
+                    <div class="stat-neo-data">
+                        <span class="stat-neo-title">Throughput</span>
+                        <span class="stat-neo-num" id="stat-throughput">0.00 / tick</span>
+                    </div>
+                </div>
+
+                <div class="stat-neo-box">
+                    <span class="stat-neo-icon">🔀</span>
+                    <div class="stat-neo-data">
+                        <span class="stat-neo-title">Context Switches</span>
+                        <span class="stat-neo-num" id="stat-context-switches">0</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 7: Kernel Transition Log & Explanations -->
+        <section class="neo-card transition-log-card" aria-label="Transition Log">
+            <div class="neo-card-header">
+                <h2 class="neo-card-title"><span>📜</span> Kernel Transition Log & OS Explanations</h2>
+                <button class="btn btn-cream btn-sm-action" id="btn-clear-log" title="Clear log entries">Clear Log</button>
+            </div>
+
+            <div class="log-scroll-pane" id="event-log-container">
+                <!-- Log entries injected here -->
+            </div>
+        </section>
+
+        <!-- Section 8: Manual Transition Tester -->
+        <section class="neo-card manual-tool-card" aria-label="Manual State Transition Tester">
+            <div class="neo-card-header">
+                <h2 class="neo-card-title"><span>🧪</span> Manual State Transition Tester</h2>
+                <span class="neo-card-tag">Test Legal & Illegal OS Transitions</span>
+            </div>
+
+            <div class="manual-tester-grid">
+                <div class="select-control-box" style="flex-direction: column; align-items: flex-start;">
+                    <label for="manual-pid-select">Target Process:</label>
+                    <select id="manual-pid-select" style="width: 100%;"></select>
+                </div>
+                <div class="select-control-box" style="flex-direction: column; align-items: flex-start;">
+                    <label for="manual-target-state">Target State:</label>
+                    <select id="manual-target-state" style="width: 100%;">
+                        <option value="READY">READY (Admit / Preempt / Wakeup)</option>
+                        <option value="RUNNING">RUNNING (Dispatch)</option>
+                        <option value="WAITING">WAITING (I/O Request Block)</option>
+                        <option value="TERMINATED">TERMINATED (Exit / Complete)</option>
+                    </select>
+                </div>
+                <button id="btn-manual-transition" class="btn btn-orange">
+                    Validate & Apply Transition
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal: Educational PCB Viewer -->
+    <div class="modal-backdrop" id="pcb-modal">
+        <div class="modal-box-card">
+            <div class="modal-box-header">
+                <h3 id="modal-pcb-title">Process Control Block (PCB) Inspector</h3>
+                <button class="modal-btn-close" id="modal-close-btn">&times;</button>
+            </div>
+            <div class="modal-box-body" id="modal-pcb-body">
+                <!-- Dynamic PCB Details -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Add Process Dialog -->
+    <div class="modal-backdrop" id="add-process-modal">
+        <div class="modal-box-card">
+            <div class="modal-box-header">
+                <h3>Create New Process (PCB)</h3>
+                <button class="modal-btn-close" id="add-modal-close-btn">&times;</button>
+            </div>
+            <div class="modal-box-body">
+                <form id="add-process-form">
+                    <div class="form-grid-2">
+                        <div class="form-field">
+                            <label for="input-pid">PID (Unique):</label>
+                            <input type="number" id="input-pid" min="1" max="999" required value="5">
+                        </div>
+                        <div class="form-field">
+                            <label for="input-name">Process Name:</label>
+                            <input type="text" id="input-name" required value="P5">
+                        </div>
+                    </div>
+
+                    <div class="form-grid-2" style="margin-top: 0.75rem;">
+                        <div class="form-field">
+                            <label for="input-arrival">Arrival Time (t):</label>
+                            <input type="number" id="input-arrival" min="0" max="100" required value="0">
+                        </div>
+                        <div class="form-field">
+                            <label for="input-burst">CPU Burst Time:</label>
+                            <input type="number" id="input-burst" min="1" max="50" required value="4">
+                        </div>
+                    </div>
+
+                    <div class="form-grid-2" style="margin-top: 0.75rem;">
+                        <div class="form-field">
+                            <label for="input-priority">Priority (1 = High):</label>
+                            <input type="number" id="input-priority" min="1" max="100" required value="1">
+                        </div>
+                        <div class="form-field">
+                            <label for="input-io-after">I/O After CPU units:</label>
+                            <input type="number" id="input-io-after" min="0" max="50" value="0">
+                        </div>
+                    </div>
+
+                    <div class="form-field" style="margin-top: 0.75rem;">
+                        <label for="input-io-time">I/O Duration (Ticks):</label>
+                        <input type="number" id="input-io-time" min="0" max="50" value="0">
+                    </div>
+
+                    <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.25rem;">
+                        <button type="button" class="btn btn-cream" id="btn-cancel-add">Cancel</button>
+                        <button type="submit" class="btn btn-orange">Create Process</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="app-bottom-footer">
+        <p>Operating Systems Mini-Project &bull; Process State Transition Simulator &bull; Powered by C++17 Kernel Core</p>
+    </footer>
+
+    <!-- Application Script -->
+    <script src="app.js"></script>
+</body>
+</html>

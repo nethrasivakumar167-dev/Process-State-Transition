@@ -19,6 +19,8 @@
 #include "Simulation.h"
 #include "StateManager.h"
 #include "Statistics.h"
+#include "Presets.h"
+#include "StepSimulator.h"
 
 // --------------------------- input helpers ---------------------------------
 // All user input goes through these functions so bad input can never crash
@@ -95,6 +97,8 @@ private:
     void viewStatistics() const;
     void runSimulationMode();
     void resetSimulation();
+    void runStepSimulator();
+    void loadDemoScenario();
 };
 
 Process* SimulatorApp::findByPid(int pid) {
@@ -119,6 +123,8 @@ void SimulatorApp::printMenu() const {
     std::cout << "   9. Run Simulation Mode\n";
     std::cout << "  10. View Process State Diagram\n";
     std::cout << "  11. Reset Simulation\n";
+    std::cout << "  12. Step-by-Step Simulator\n";
+    std::cout << "  13. Load Demo Scenario\n";
     std::cout << "   0. Exit\n";
     std::cout << "===============================================\n";
     std::cout << "  Processes: " << processes.size()
@@ -352,13 +358,40 @@ void SimulatorApp::resetSimulation() {
     std::cout << "  Simulation reset. All processes and history cleared.\n";
 }
 
+void SimulatorApp::runStepSimulator() {
+    StepSimulator::runInteractive(processes);
+}
+
+void SimulatorApp::loadDemoScenario() {
+    std::cout << "\n---------------- LOAD DEMO SCENARIO ----------------\n";
+    Presets::printScenarioList();
+    int choice = readInt("  Select scenario ID to load (1 - 5, 0 to cancel): ", 0, 5);
+    if (choice == 0) return;
+
+    if (!processes.empty()) {
+        if (!readYesNo("\n  This will replace your current process list. Continue? (y/n): ")) {
+            std::cout << "  Load cancelled.\n";
+            return;
+        }
+    }
+
+    Scenario sc = Presets::getScenario(choice);
+    processes = Presets::extractProcesses(sc);
+    stateManager.clear();
+    lastRun = ScheduleResult{};
+
+    std::cout << "\n  Loaded Scenario " << sc.id << ": " << sc.title << "\n";
+    std::cout << "  " << sc.description << "\n";
+    std::cout << "  " << processes.size() << " processes loaded into main simulator in state NEW.\n";
+}
+
 void SimulatorApp::run() {
     std::cout << "\n  Welcome to the Process State Transition Simulator.\n";
     std::cout << "  Every state change is validated by the transition engine.\n";
 
     while (true) {
         printMenu();
-        int choice = readInt("  Enter your choice: ", 0, 11);
+        int choice = readInt("  Enter your choice: ", 0, 13);
         switch (choice) {
             case 1:  createProcess(); break;
             case 2:  displayAllProcesses(); break;
@@ -371,6 +404,8 @@ void SimulatorApp::run() {
             case 9:  runSimulationMode(); break;
             case 10: Simulation::printStateDiagram(); break;
             case 11: resetSimulation(); break;
+            case 12: runStepSimulator(); break;
+            case 13: loadDemoScenario(); break;
             case 0:
                 std::cout << "\n  Exiting simulator. Goodbye!\n";
                 return;
