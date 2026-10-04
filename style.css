@@ -1,0 +1,1129 @@
+/* ==========================================================================
+   Process State Transition Simulator — Playful "Super Hello" Neo-brutalist Theme
+   Clean, vibrant, high-contrast, zero-overlap styling
+   ========================================================================== */
+
+:root {
+    /* Playful Theme Palette */
+    --pink: #ff7096;
+    --pink-light: #ffa3ba;
+    --yellow: #fef08a;
+    --yellow-light: #fffbeb;
+    --cream: #fffdf5;
+    --ink: #18181b;
+    --ink-muted: #52525b;
+    --ink-light: #a1a1aa;
+    --orange: #fb923c;
+    --orange-hover: #f97316;
+    --purple: #c084fc;
+    --cyan: #38bdf8;
+
+    /* 5 Process State Colors (Consistent Everywhere) */
+    --state-new: #3b82f6;        /* Blue */
+    --state-new-bg: #dbeafe;
+    --state-ready: #f59e0b;      /* Yellow-Orange */
+    --state-ready-bg: #fef3c7;
+    --state-running: #10b981;    /* Green */
+    --state-running-bg: #d1fae5;
+    --state-waiting: #f43f5e;    /* Red / Coral */
+    --state-waiting-bg: #ffe4e6;
+    --state-terminated: #64748b; /* Slate Grey */
+    --state-terminated-bg: #f1f5f9;
+
+    /* Typography */
+    --font-heading: 'Outfit', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'Fira Code', 'Courier New', monospace;
+
+    /* Shadows & Borders */
+    --border-thick: 2.5px solid var(--ink);
+    --border-thin: 1.5px solid var(--ink);
+    --shadow-hard: 0 6px 0 var(--ink);
+    --shadow-hard-sm: 0 4px 0 var(--ink);
+    --shadow-hard-lg: 0 8px 0 var(--ink);
+    --radius-card: 18px;
+    --radius-btn: 12px;
+    --radius-pill: 9999px;
+
+    /* Transitions */
+    --transition-bounce: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Global Reset */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: var(--font-body);
+    background-color: var(--yellow);
+    color: var(--ink);
+    line-height: 1.5;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* ==========================================================================
+   Header Section (Pink Hero Band with Soft Wave Divider)
+   ========================================================================== */
+.hero-header-band {
+    background-color: var(--pink);
+    border-bottom: var(--border-thick);
+    padding: 1.75rem 1.5rem 0;
+    position: relative;
+}
+
+.hero-header-content {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    padding-bottom: 1.25rem;
+}
+
+.hero-brand {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.hero-logo-box {
+    width: 54px;
+    height: 54px;
+    background: var(--cream);
+    border: var(--border-thick);
+    border-radius: 14px;
+    box-shadow: var(--shadow-hard-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    transform: rotate(-3deg);
+}
+
+.hero-titles h1 {
+    font-family: var(--font-heading);
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: var(--ink);
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+}
+
+.hero-titles .hero-subtitle {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--ink);
+    opacity: 0.9;
+    margin-top: 0.2rem;
+}
+
+.hero-badges-wrap {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--cream);
+    border: var(--border-thick);
+    border-radius: var(--radius-pill);
+    padding: 0.4rem 0.9rem;
+    font-size: 0.82rem;
+    font-weight: 800;
+    box-shadow: var(--shadow-hard-sm);
+}
+
+.status-indicator-dot {
+    width: 10px;
+    height: 10px;
+    background-color: var(--state-running);
+    border: 1.5px solid var(--ink);
+    border-radius: 50%;
+    animation: status-blink 1.8s infinite;
+}
+
+@keyframes status-blink {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.3); }
+}
+
+.scenario-pill-select {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--cream);
+    border: var(--border-thick);
+    border-radius: var(--radius-pill);
+    padding: 0.25rem 0.8rem;
+    box-shadow: var(--shadow-hard-sm);
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.scenario-pill-select select {
+    background: transparent;
+    border: none;
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--ink);
+    cursor: pointer;
+    outline: none;
+}
+
+/* Wavy Edge Divider */
+.hero-wave-divider {
+    width: 100%;
+    overflow: hidden;
+    line-height: 0;
+    margin-bottom: -2px;
+}
+
+.hero-wave-divider svg {
+    display: block;
+    width: 100%;
+    height: 38px;
+}
+
+/* ==========================================================================
+   Main Page Wrapper & Container
+   ========================================================================== */
+.main-wrapper {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 1.5rem 1.25rem 3rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+/* ==========================================================================
+   Section 2: Controls Toolbar Card
+   ========================================================================== */
+.controls-card {
+    background: var(--cream);
+    border: var(--border-thick);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-hard);
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+}
+
+.control-cluster {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    flex-wrap: wrap;
+}
+
+.clock-badge {
+    background: var(--ink);
+    color: var(--yellow);
+    border-radius: 12px;
+    padding: 0.45rem 1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border: 2px solid var(--ink);
+    min-width: 110px;
+}
+
+.clock-badge .clock-lbl {
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #e2e8f0;
+}
+
+.clock-badge .clock-num {
+    font-family: var(--font-mono);
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--yellow);
+    line-height: 1.1;
+}
+
+.select-control-box {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.88rem;
+    font-weight: 700;
+}
+
+.select-control-box select, .select-control-box input {
+    background: #ffffff;
+    border: var(--border-thin);
+    border-radius: 10px;
+    padding: 0.45rem 0.75rem;
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--ink);
+    box-shadow: 0 2px 0 var(--ink);
+    outline: none;
+}
+
+.select-control-box select:focus, .select-control-box input:focus {
+    border-color: var(--orange);
+    outline: 2px solid var(--orange);
+}
+
+/* Playful Neo-brutalist Buttons */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.55rem 1.15rem;
+    border-radius: var(--radius-btn);
+    border: var(--border-thick);
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: var(--shadow-hard-sm);
+    transition: var(--transition-bounce);
+    user-select: none;
+    text-decoration: none;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-hard);
+}
+
+.btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--ink);
+}
+
+.btn-orange {
+    background: var(--orange);
+    color: var(--ink);
+}
+
+.btn-orange:hover {
+    background: var(--orange-hover);
+}
+
+.btn-cream {
+    background: var(--cream);
+    color: var(--ink);
+}
+
+.btn-cyan {
+    background: var(--cyan);
+    color: var(--ink);
+}
+
+.btn-coral {
+    background: var(--state-waiting);
+    color: #ffffff;
+}
+
+.btn-purple {
+    background: var(--purple);
+    color: var(--ink);
+}
+
+.slider-group {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.slider-group input[type="range"] {
+    accent-color: var(--orange);
+    cursor: pointer;
+    width: 85px;
+}
+
+/* ==========================================================================
+   Section Cards (Cream, 2.5px Ink outline, Rounded 18px, 6px Hard shadow)
+   ========================================================================== */
+.neo-card {
+    background: var(--cream);
+    border: var(--border-thick);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-hard);
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.neo-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px dashed rgba(24, 24, 27, 0.15);
+    padding-bottom: 0.85rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.neo-card-title {
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    letter-spacing: -0.02em;
+}
+
+.neo-card-tag {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+    background: var(--yellow-light);
+    border: 1.5px solid var(--ink);
+    border-radius: var(--radius-pill);
+    padding: 0.2rem 0.65rem;
+}
+
+/* ==========================================================================
+   PART 2: CLEAN STATE DIAGRAM (Fixed ViewBox SVG, Zero Overlap)
+   ========================================================================== */
+.state-diagram-wrapper {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.svg-diagram-container {
+    width: 100%;
+    background: #ffffff;
+    border: var(--border-thick);
+    border-radius: 14px;
+    padding: 0.5rem;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.04);
+    overflow: hidden;
+}
+
+.state-svg-element {
+    width: 100%;
+    height: auto;
+    display: block;
+    max-height: 480px;
+}
+
+/* SVG Node Styles */
+.svg-node-rect {
+    fill: var(--cream);
+    stroke: var(--ink);
+    stroke-width: 2.5px;
+    rx: 16px;
+    ry: 16px;
+    cursor: pointer;
+    transition: var(--transition-bounce);
+    filter: drop-shadow(0 4px 0 var(--ink));
+}
+
+.svg-node-group:hover .svg-node-rect {
+    transform: translateY(-2px);
+    filter: drop-shadow(0 6px 0 var(--ink));
+}
+
+.svg-node-header-band {
+    stroke: var(--ink);
+    stroke-width: 2px;
+}
+
+.svg-node-title {
+    font-family: var(--font-heading);
+    font-size: 15px;
+    font-weight: 800;
+    fill: var(--ink);
+    text-anchor: middle;
+    pointer-events: none;
+}
+
+.svg-node-count {
+    font-family: var(--font-mono);
+    font-size: 20px;
+    font-weight: 800;
+    fill: var(--ink);
+    text-anchor: middle;
+    pointer-events: none;
+}
+
+.svg-chip-pill {
+    fill: var(--yellow);
+    stroke: var(--ink);
+    stroke-width: 1.5px;
+    rx: 6px;
+    ry: 6px;
+}
+
+.svg-chip-text {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 800;
+    fill: var(--ink);
+    text-anchor: middle;
+    pointer-events: none;
+}
+
+/* SVG Edge Styles */
+.svg-edge-path {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2.5px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: stroke 0.25s, stroke-width 0.25s;
+}
+
+.svg-edge-path.edge-active {
+    stroke: var(--orange);
+    stroke-width: 5px;
+    filter: drop-shadow(0 0 4px rgba(251, 146, 60, 0.8));
+}
+
+.svg-edge-label-pill {
+    fill: var(--cream);
+    stroke: var(--ink);
+    stroke-width: 2px;
+    rx: 8px;
+    ry: 8px;
+    filter: drop-shadow(0 2px 0 var(--ink));
+}
+
+.svg-edge-label-text {
+    font-family: var(--font-body);
+    font-size: 11.5px;
+    font-weight: 800;
+    fill: var(--ink);
+    text-anchor: middle;
+    pointer-events: none;
+}
+
+/* Traveling Animated Pulse Dot */
+.traveling-pulse-dot {
+    fill: var(--orange);
+    stroke: var(--ink);
+    stroke-width: 2px;
+    r: 6.5px;
+}
+
+/* Live Event Banner under Diagram */
+.live-diagram-banner {
+    background: #ffffff;
+    border: var(--border-thick);
+    border-radius: 12px;
+    padding: 0.85rem 1.25rem;
+    box-shadow: var(--shadow-hard-sm);
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+}
+
+.live-badge-tag {
+    background: var(--orange);
+    color: var(--ink);
+    font-size: 0.75rem;
+    font-weight: 800;
+    padding: 0.25rem 0.6rem;
+    border-radius: var(--radius-pill);
+    border: 1.5px solid var(--ink);
+    white-space: nowrap;
+}
+
+.live-banner-text {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.legal-transitions-bar {
+    background: var(--yellow-light);
+    border: var(--border-thin);
+    border-radius: 10px;
+    padding: 0.65rem 1rem;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* ==========================================================================
+   Two Column Grid: CPU + Queues
+   ========================================================================== */
+.two-col-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+}
+
+@media (max-width: 960px) {
+    .two-col-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* CPU Core Visual Box */
+.cpu-core-box {
+    background: #ffffff;
+    border: var(--border-thick);
+    border-radius: 14px;
+    padding: 1rem 1.25rem;
+    box-shadow: var(--shadow-hard-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.cpu-top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.cpu-state-pill {
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--radius-pill);
+    border: 1.5px solid var(--ink);
+    font-size: 0.78rem;
+    font-weight: 800;
+}
+
+.cpu-state-pill.RUNNING {
+    background: var(--state-running-bg);
+    color: var(--state-running);
+}
+
+.cpu-state-pill.IDLE {
+    background: #f1f5f9;
+    color: var(--ink-muted);
+}
+
+.cpu-proc-heading {
+    font-family: var(--font-heading);
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--ink);
+}
+
+.cpu-bar-track {
+    height: 12px;
+    background: #f1f5f9;
+    border: var(--border-thin);
+    border-radius: var(--radius-pill);
+    overflow: hidden;
+}
+
+.cpu-bar-fill {
+    height: 100%;
+    background: var(--state-running);
+    border-radius: var(--radius-pill);
+    transition: width 0.25s ease;
+}
+
+/* Hardware Registers Grid */
+.registers-matrix {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.65rem;
+}
+
+.reg-cell {
+    background: var(--yellow-light);
+    border: var(--border-thin);
+    border-radius: 10px;
+    padding: 0.5rem 0.75rem;
+    display: flex;
+    flex-direction: column;
+}
+
+.reg-cell-label {
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+}
+
+.reg-cell-val {
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: var(--ink);
+}
+
+.cs-notice-box {
+    background: var(--state-ready-bg);
+    border: var(--border-thin);
+    border-radius: 10px;
+    padding: 0.55rem 0.85rem;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--ink);
+    text-align: center;
+}
+
+/* Queues Section */
+.queues-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+}
+
+.queue-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+}
+
+.queue-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: var(--ink);
+}
+
+.queue-pill-track {
+    min-height: 58px;
+    background: #ffffff;
+    border: var(--border-thick);
+    border-radius: 12px;
+    padding: 0.5rem 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    overflow-x: auto;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.04);
+}
+
+.queue-empty-text {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--ink-light);
+    font-style: italic;
+    margin: auto;
+}
+
+.queue-card-pill {
+    background: var(--cream);
+    border: var(--border-thick);
+    border-radius: 10px;
+    padding: 0.35rem 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.85rem;
+    font-weight: 800;
+    white-space: nowrap;
+    box-shadow: 0 2px 0 var(--ink);
+}
+
+/* ==========================================================================
+   Section 5: Process Control Block (PCB Table)
+   ========================================================================== */
+.table-scroll-wrap {
+    overflow-x: auto;
+    max-height: 320px;
+    overflow-y: auto;
+    border: var(--border-thick);
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+.neo-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+    text-align: left;
+}
+
+.neo-table th {
+    position: sticky;
+    top: 0;
+    background: var(--pink);
+    color: var(--ink);
+    font-family: var(--font-heading);
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.75rem 0.9rem;
+    border-bottom: var(--border-thick);
+    border-right: 1px solid rgba(24, 24, 27, 0.15);
+    z-index: 2;
+}
+
+.neo-table td {
+    padding: 0.7rem 0.9rem;
+    border-bottom: 1px solid rgba(24, 24, 27, 0.1);
+    border-right: 1px solid rgba(24, 24, 27, 0.06);
+    font-weight: 600;
+}
+
+.neo-table tr:hover {
+    background: var(--yellow-light);
+}
+
+/* State Badges */
+.badge-state {
+    display: inline-block;
+    padding: 0.2rem 0.65rem;
+    border-radius: var(--radius-pill);
+    border: 1.5px solid var(--ink);
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-align: center;
+}
+
+.badge-state.NEW { background: var(--state-new-bg); color: var(--state-new); }
+.badge-state.READY { background: var(--state-ready-bg); color: var(--state-ready); }
+.badge-state.RUNNING { background: var(--state-running-bg); color: var(--state-running); }
+.badge-state.WAITING { background: var(--state-waiting-bg); color: var(--state-waiting); }
+.badge-state.TERMINATED { background: var(--state-terminated-bg); color: var(--state-terminated); }
+
+.btn-sm-action {
+    background: var(--orange);
+    color: var(--ink);
+    border: 1.5px solid var(--ink);
+    border-radius: 8px;
+    padding: 0.25rem 0.6rem;
+    font-size: 0.75rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 2px 0 var(--ink);
+    transition: var(--transition-bounce);
+}
+
+.btn-sm-action:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 0 var(--ink);
+}
+
+/* ==========================================================================
+   Section 6: Gantt Chart & Performance Dashboard
+   ========================================================================== */
+.gantt-outer-container {
+    background: #ffffff;
+    border: var(--border-thick);
+    border-radius: 12px;
+    padding: 1rem;
+    box-shadow: var(--shadow-hard-sm);
+    overflow-x: auto;
+}
+
+.gantt-bar-flex {
+    display: flex;
+    min-height: 48px;
+    border: var(--border-thick);
+    border-radius: 10px;
+    overflow: hidden;
+    background: #f1f5f9;
+    min-width: 500px;
+}
+
+.gantt-slice-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: #ffffff;
+    height: 100%;
+    min-width: 32px;
+    border-right: 2px solid var(--ink);
+    transition: var(--transition-bounce);
+}
+
+.gantt-slice-item:hover {
+    filter: brightness(1.1);
+}
+
+.gantt-ticks-flex {
+    display: flex;
+    min-width: 500px;
+    margin-top: 0.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: var(--ink);
+}
+
+/* Stats Metrics Cards Grid */
+.stats-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+    margin-top: 0.75rem;
+}
+
+.stat-neo-box {
+    background: #ffffff;
+    border: var(--border-thick);
+    border-radius: 14px;
+    padding: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    box-shadow: var(--shadow-hard-sm);
+}
+
+.stat-neo-icon {
+    font-size: 1.6rem;
+    background: var(--yellow-light);
+    width: 44px;
+    height: 44px;
+    border: 1.5px solid var(--ink);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.stat-neo-data {
+    display: flex;
+    flex-direction: column;
+}
+
+.stat-neo-title {
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+}
+
+.stat-neo-num {
+    font-family: var(--font-mono);
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--ink);
+}
+
+/* ==========================================================================
+   Section 7: Transition Log
+   ========================================================================== */
+.log-scroll-pane {
+    max-height: 250px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    padding-right: 0.35rem;
+}
+
+.log-entry-card {
+    background: #ffffff;
+    border: var(--border-thin);
+    border-left: 6px solid var(--orange);
+    border-radius: 10px;
+    padding: 0.65rem 0.95rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    box-shadow: 0 2px 0 var(--ink);
+}
+
+.log-entry-card.entry-error {
+    border-left-color: var(--state-waiting);
+    background: var(--state-waiting-bg);
+}
+
+.log-entry-card.entry-success {
+    border-left-color: var(--state-running);
+}
+
+.log-entry-time {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--ink-muted);
+}
+
+.log-entry-header {
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: var(--ink);
+}
+
+.log-entry-desc {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+}
+
+/* ==========================================================================
+   Section 8: Manual Transition Tester
+   ========================================================================== */
+.manual-tester-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 1rem;
+    align-items: flex-end;
+}
+
+@media (max-width: 768px) {
+    .manual-tester-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ==========================================================================
+   Modal Windows (Neo-brutalist Dialogs)
+   ========================================================================== */
+.modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(24, 24, 27, 0.6);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 1rem;
+}
+
+.modal-backdrop.active {
+    display: flex;
+}
+
+.modal-box-card {
+    width: 100%;
+    max-width: 520px;
+    background: var(--cream);
+    border: var(--border-thick);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-hard-lg);
+    overflow: hidden;
+    animation: modal-pop 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes modal-pop {
+    from { transform: scale(0.92); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+.modal-box-header {
+    background: var(--pink);
+    border-bottom: var(--border-thick);
+    padding: 1rem 1.25rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-box-header h3 {
+    font-family: var(--font-heading);
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--ink);
+}
+
+.modal-btn-close {
+    background: var(--cream);
+    border: var(--border-thin);
+    border-radius: 8px;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 2px 0 var(--ink);
+}
+
+.modal-box-body {
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.form-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.85rem;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.form-field label {
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--ink);
+}
+
+.form-field input {
+    background: #ffffff;
+    border: var(--border-thin);
+    border-radius: 8px;
+    padding: 0.5rem 0.75rem;
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--ink);
+    box-shadow: 0 2px 0 var(--ink);
+}
+
+.form-field input:focus {
+    outline: 2px solid var(--orange);
+}
+
+/* ==========================================================================
+   Footer
+   ========================================================================== */
+.app-bottom-footer {
+    text-align: center;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+    padding: 1rem;
+    border-top: var(--border-thick);
+    background: var(--pink-light);
+    margin-top: 2rem;
+}
+
+/* Responsive Rules for Small Devices (375px+) */
+@media (max-width: 640px) {
+    .hero-titles h1 {
+        font-size: 1.35rem;
+    }
+    .controls-card {
+        padding: 1rem;
+    }
+    .neo-card {
+        padding: 1.15rem;
+    }
+    .stats-cards-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
